@@ -31,7 +31,13 @@ def _parse_bool(raw: str | None, default: bool = False) -> bool:
     raise ConfigError(f"Boolean invalide {raw!r} (attendu true/false)")
 
 
-def _parse_float_env(name: str, raw: str | None, default: float | None, minimum: float | None = None, maximum: float | None = None) -> float:
+def _parse_float_env(
+    name: str,
+    raw: str | None,
+    default: float | None,
+    minimum: float | None = None,
+    maximum: float | None = None,
+) -> float:
     if raw is None or not raw.strip():
         if default is None:
             raise ConfigError(f"{name} est obligatoire")
@@ -47,7 +53,13 @@ def _parse_float_env(name: str, raw: str | None, default: float | None, minimum:
     return v
 
 
-def _parse_int_env(name: str, raw: str | None, default: int | None, minimum: int | None = None, maximum: int | None = None) -> int:
+def _parse_int_env(
+    name: str,
+    raw: str | None,
+    default: int | None,
+    minimum: int | None = None,
+    maximum: int | None = None,
+) -> int:
     if raw is None or not raw.strip():
         if default is None:
             raise ConfigError(f"{name} est obligatoire")
@@ -89,7 +101,7 @@ def load_config(env: dict[str, str] | None = None) -> Config:
 
     Raises :class:`ConfigError` (a :class:`ValueError`) on any invalid value.
     """
-    get = (env.get if env is not None else os.environ.get)
+    get = env.get if env is not None else os.environ.get
 
     # Required coordinates
     lat_raw = get("HOME_LAT")
@@ -101,8 +113,12 @@ def load_config(env: dict[str, str] | None = None) -> Config:
 
     radius_km = _parse_float_env("RADIUS_KM", get("RADIUS_KM"), 5.0, minimum=0.01, maximum=1000)
     min_alt_m = _parse_float_env("MIN_ALT_M", get("MIN_ALT_M"), 300.0, minimum=0, maximum=20000)
-    poll_interval_s = _parse_float_env("POLL_INTERVAL_SEC", get("POLL_INTERVAL_SEC"), 15.0, minimum=1.0, maximum=3600)
-    notify_cooldown_s = _parse_float_env("NOTIFY_COOLDOWN_SEC", get("NOTIFY_COOLDOWN_SEC"), 60.0, minimum=0, maximum=3600)
+    poll_interval_s = _parse_float_env(
+        "POLL_INTERVAL_SEC", get("POLL_INTERVAL_SEC"), 15.0, minimum=1.0, maximum=3600
+    )
+    notify_cooldown_s = _parse_float_env(
+        "NOTIFY_COOLDOWN_SEC", get("NOTIFY_COOLDOWN_SEC"), 60.0, minimum=0, maximum=3600
+    )
 
     awtrix_host = (get("AWTRIX_HOST") or "").strip() or "192.168.1.27"
     # Validate each host is non-empty; port checked below
@@ -113,7 +129,9 @@ def load_config(env: dict[str, str] | None = None) -> Config:
 
     log_level = (get("LOG_LEVEL") or "").strip().upper() or "INFO"
     if log_level not in _VALID_LOG_LEVELS:
-        raise ConfigError(f"LOG_LEVEL invalide {log_level!r} (attendu DEBUG/INFO/WARNING/ERROR/CRITICAL)")
+        raise ConfigError(
+            f"LOG_LEVEL invalide {log_level!r} (attendu DEBUG/INFO/WARNING/ERROR/CRITICAL)"
+        )
     log_format = (get("LOG_FORMAT") or "").strip().lower() or "text"
     if log_format not in _VALID_LOG_FORMATS:
         raise ConfigError(f"LOG_FORMAT invalide {log_format!r} (attendu text/json)")

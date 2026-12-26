@@ -111,6 +111,7 @@ class LoadConfigTest(unittest.TestCase):
     def test_env_none_uses_os_environ(self):
         import os
         from unittest import mock
+
         with mock.patch.dict(os.environ, self._env(HOME_LAT="47.0", HOME_LON="2.0"), clear=False):
             cfg = config.load_config(None)
             self.assertEqual(cfg.home_lat, 47.0)
